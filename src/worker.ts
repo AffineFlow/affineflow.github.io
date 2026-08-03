@@ -11,32 +11,70 @@ const api = {
         if (initPromise) return initPromise;
 
         initPromise = (async () => {
+            console.log("Starting engine initialization...");
+
             pyodide = await loadPyodide({
                 indexURL: "https://cdn.jsdelivr.net/pyodide/v314.0.3/full/"
             });
 
+            console.log("Pyodide loaded, loading micropip...");
             await pyodide.loadPackage("micropip");
             const micropip = pyodide.pyimport("micropip");
 
+            console.log("Installing numpy and scikit-learn...");
             await micropip.install("numpy");
             await micropip.install("scikit-learn");
 
             const origin = self.location.origin;
+            console.log("Fetching manifest from:", `${origin}/wheels/manifest.txt`);
+
             const manifestResponse = await fetch(`${origin}/wheels/manifest.txt?t=${Date.now()}`);
+            if (!manifestResponse.ok) {
+                throw new Error(`Failed to fetch manifest: ${manifestResponse.status}`);
+            }
+
             const manifestText = await manifestResponse.text();
             currentManifest = manifestText.split('\n').filter((name: string) => name.trim() !== '');
+            console.log("Manifest wheels:", currentManifest);
 
-            const engineWheels = currentManifest.filter(w => w.includes('engine_core'));
+            // Install engine wheels
+            const engineWheels = currentManifest.filter(w => w.includes('engine_core') || w.includes('_core'));
+            console.log("Engine wheels to install:", engineWheels);
+
             for (const wheel of engineWheels) {
-                await micropip.install(`${origin}/wheels/${wheel.trim()}`);
+                const wheelUrl = `${origin}/wheels/${wheel.trim()}`;
+                console.log(`Installing engine wheel: ${wheelUrl}`);
+                try {
+                    await micropip.install(wheelUrl, { deps: false });
+                    console.log(`✓ Installed: ${wheel}`);
+                } catch (e: any) {
+                    console.error(`✗ Failed to install ${wheel}:`, e);
+                    throw e;
+                }
             }
 
-            const wrapperWheel = currentManifest.find(w => w.includes('AffineFlow') || w.includes('affineflow'));
+            // Install affineflow wrapper
+            const wrapperWheel = currentManifest.find(w => (w.includes('affineflow') || w.includes('AffineFlow')) && !w.includes('_core'));
+            console.log("Wrapper wheel to install:", wrapperWheel);
+
             if (wrapperWheel) {
-                await micropip.install(`${origin}/wheels/${wrapperWheel.trim()}`, { deps: false });
+                const wheelUrl = `${origin}/wheels/${wrapperWheel.trim()}`;
+                console.log(`Installing wrapper wheel: ${wheelUrl}`);
+                try {
+                    await micropip.install(wheelUrl, { deps: false });
+                    console.log(`✓ Installed: ${wrapperWheel}`);
+                } catch (e: any) {
+                    console.error(`✗ Failed to install ${wrapperWheel}:`, e);
+                    throw e;
+                }
+            } else {
+                throw new Error("AffineFlow wrapper wheel not found in manifest");
             }
 
+            console.log("Importing affineflow...");
             await pyodide.runPythonAsync(`import affineflow as af`);
+            console.log("✓ AffineFlow imported successfully");
+
             setInterval(api.checkForUpdates, 300000);
 
             return "AffineFlow Native WASM Engine Ready!";
@@ -78,6 +116,7 @@ const api = {
             await pyodide.runPythonAsync(code);
             return "Execution completed successfully.";
         } catch (err: any) {
+            console.error("Python execution error:", err);
             return `Error: \n${err.message}`;
         }
     },

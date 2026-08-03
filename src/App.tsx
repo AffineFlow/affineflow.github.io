@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { wrap, proxy } from 'comlink';
 import Worker from './worker?worker';
 import DigitClassifier from './projects/digit-classifier/DigitClassifier';
@@ -6,34 +6,44 @@ import DigitClassifier from './projects/digit-classifier/DigitClassifier';
 function App() {
   const [status, setStatus] = useState<string>("Initializing Engine...");
   const [updateAvailable, setUpdateAvailable] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   const workerRef = useRef<any>(null);
   const rawWorkerRef = useRef<Worker | null>(null);
 
   const initWorkerInstance = async () => {
-    if (rawWorkerRef.current) {
-      rawWorkerRef.current.terminate();
-    }
-    const newRawWorker = new Worker();
-    rawWorkerRef.current = newRawWorker;
-    workerRef.current = wrap<any>(newRawWorker);
-
     try {
+      setError(null);
+      
+      if (rawWorkerRef.current) {
+        rawWorkerRef.current.terminate();
+      }
+      
+      const newRawWorker = new Worker();
+      rawWorkerRef.current = newRawWorker;
+      workerRef.current = wrap<any>(newRawWorker);
+
       await workerRef.current.onUpdateAvailable(proxy(() => setUpdateAvailable(true)));
       const msg = await workerRef.current.initEngine();
       setStatus(msg);
-    } catch (err) {
+      console.log("Engine initialization complete:", msg);
+    } catch (err: any) {
+      const errorMsg = err?.message || String(err);
+      console.error("Engine initialization error:", err);
       setStatus("Failed to load engine.");
-      console.error(err);
+      setError(errorMsg);
     }
   };
 
   useEffect(() => {
     initWorkerInstance();
+    
     return () => {
       rawWorkerRef.current?.terminate();
     };
   }, []);
+
+  const isReady = status.includes("Ready");
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 p-8 font-sans">
@@ -47,12 +57,20 @@ function App() {
           </div>
           <div className="flex items-center space-x-3">
             <span className="relative flex h-3 w-3">
-              {status.includes("Ready") && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>}
-              <span className={`relative inline-flex rounded-full h-3 w-3 ${status.includes("Ready") ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
+              {isReady && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>}
+              <span className={`relative inline-flex rounded-full h-3 w-3 ${isReady ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
             </span>
             <span className="text-sm text-slate-300">{status}</span>
           </div>
         </div>
+
+        {/* Error Banner */}
+        {error && (
+          <div className="bg-rose-900/30 border border-rose-700 text-rose-200 px-4 py-3 rounded-lg">
+            <p className="font-semibold mb-1">Initialization Error:</p>
+            <p className="text-sm font-mono">{error}</p>
+          </div>
+        )}
 
         {/* Update Banner */}
         {updateAvailable && (
@@ -68,11 +86,11 @@ function App() {
         )}
 
         {/* Project View */}
-        {status.includes("Ready") ? (
+        {isReady && workerRef.current ? (
           <DigitClassifier worker={workerRef.current} />
         ) : (
           <div className="bg-slate-800 rounded-xl p-12 text-center text-slate-400 border border-slate-700">
-            Loading WebAssembly C++ Engines and Pyodide Runtime...
+            {error ? "Failed to load engine. Check console for details." : "Loading WebAssembly C++ Engines and Pyodide Runtime..."}
           </div>
         )}
 
