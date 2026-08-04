@@ -1,5 +1,47 @@
 @import "tailwindcss";
 
+/* Define your semantic theme here */
+@theme {
+    /* Primary: True Blue */
+    --color-primary-50: var(--color-blue-50);
+    --color-primary-100: var(--color-blue-100);
+    --color-primary-200: var(--color-blue-200);
+    --color-primary-300: var(--color-blue-300);
+    --color-primary-400: var(--color-blue-400);
+    --color-primary-500: var(--color-blue-500);
+    --color-primary-600: var(--color-blue-600);
+    --color-primary-700: var(--color-blue-700);
+    --color-primary-800: var(--color-blue-800);
+    --color-primary-900: var(--color-blue-900);
+    --color-primary-950: var(--color-blue-950);
+
+    /* Secondary: Sky (Replaces the purplish Indigo) */
+    --color-secondary-50: var(--color-sky-50);
+    --color-secondary-100: var(--color-sky-100);
+    --color-secondary-200: var(--color-sky-200);
+    --color-secondary-300: var(--color-sky-300);
+    --color-secondary-400: var(--color-sky-400);
+    --color-secondary-500: var(--color-sky-500);
+    --color-secondary-600: var(--color-sky-600);
+    --color-secondary-700: var(--color-sky-700);
+    --color-secondary-800: var(--color-sky-800);
+    --color-secondary-900: var(--color-sky-900);
+    --color-secondary-950: var(--color-sky-950);
+
+    /* Accent: Cyan (Cooler, brighter highlights) */
+    --color-accent-50: var(--color-cyan-50);
+    --color-accent-100: var(--color-cyan-100);
+    --color-accent-200: var(--color-cyan-200);
+    --color-accent-300: var(--color-cyan-300);
+    --color-accent-400: var(--color-cyan-400);
+    --color-accent-500: var(--color-cyan-500);
+    --color-accent-600: var(--color-cyan-600);
+    --color-accent-700: var(--color-cyan-700);
+    --color-accent-800: var(--color-cyan-800);
+    --color-accent-900: var(--color-cyan-900);
+    --color-accent-950: var(--color-cyan-950);
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer utilities {

@@ -9,16 +9,16 @@ export default function TerminalOutput({ error, loss }: TerminalOutputProps) {
   return (
     <div className="mt-4 flex flex-col gap-3 animate-in slide-in-from-top-2 duration-300">
       {loss && !error && (
-        <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3 text-xs text-emerald-700 dark:text-emerald-300 flex items-center justify-between shadow-sm">
+        <div className="bg-primary-500/10 border border-primary-500/30 rounded-xl px-4 py-3 text-xs text-primary-700 dark:text-primary-300 flex items-center justify-between shadow-sm">
           <div className="flex items-center space-x-2">
             <span className="relative flex h-2 w-2">
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>
             </span>
             <span className="font-semibold">Training Metric:</span>
           </div>
           <div className="flex items-center space-x-2 font-mono">
             <span className="text-slate-500 dark:text-slate-400">Final Loss =</span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold bg-white dark:bg-slate-900 px-2.5 py-0.5 rounded border border-emerald-500/20">
+            <span className="text-primary-600 dark:text-primary-400 font-bold bg-white dark:bg-slate-900 px-2.5 py-0.5 rounded border border-primary-500/20">
               {loss}
             </span>
           </div>

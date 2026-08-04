@@ -289,12 +289,12 @@ int(np.argmax(model(af.nn.Tensor(X_res)).data, axis=1)[0])
         max="100"
         value={epochs}
         onChange={(e) => setEpochs(Math.max(1, parseInt(e.target.value) || 1))}
-        className="w-12 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1.5 py-0.5 text-slate-900 dark:text-white text-center font-mono focus:outline-none focus:border-emerald-500 text-xs"
+        className="w-12 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1.5 py-0.5 text-slate-900 dark:text-white text-center font-mono focus:outline-none focus:border-primary-500 text-xs"
       />
       <button
         onClick={compileAndTrain}
         disabled={isWorking}
-        className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:from-slate-700 disabled:to-slate-700 text-white px-3.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-sm active:scale-95 disabled:cursor-not-allowed"
+        className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-500 hover:to-secondary-500 disabled:from-slate-700 disabled:to-slate-700 text-white px-3.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-sm active:scale-95 disabled:cursor-not-allowed"
       >
         {isWorking && !isModelReady ? (
           <>
@@ -322,7 +322,7 @@ int(np.argmax(model(af.nn.Tensor(X_res)).data, axis=1)[0])
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div>
           <nav className="flex items-center space-x-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
-            <Link to="/" className="hover:text-emerald-500 transition-colors">
+            <Link to="/" className="hover:text-primary-500 transition-colors">
               Home
             </Link>
             <span>/</span>
@@ -341,7 +341,7 @@ int(np.argmax(model(af.nn.Tensor(X_res)).data, axis=1)[0])
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300">
             <span className="font-semibold text-slate-500 dark:text-slate-400">Dataset:</span>
-            <span className="font-mono text-emerald-600 dark:text-emerald-400">2,500 MNIST Samples</span>
+            <span className="font-mono text-primary-600 dark:text-primary-400">2,500 MNIST Samples</span>
           </div>
         </div>
       </div>
@@ -369,7 +369,7 @@ int(np.argmax(model(af.nn.Tensor(X_res)).data, axis=1)[0])
                   isWorking
                     ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
                     : isModelReady
-                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                    ? 'bg-primary-500/10 text-primary-600 dark:text-primary-400 border border-primary-500/20'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                 }`}
               >
@@ -384,7 +384,7 @@ int(np.argmax(model(af.nn.Tensor(X_res)).data, axis=1)[0])
               </div>
               <div className="w-full bg-slate-100 dark:bg-slate-950 rounded-full h-2.5 overflow-hidden shadow-inner border border-slate-200 dark:border-slate-800">
                 <div
-                  className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-300 ease-out rounded-full"
+                  className="bg-gradient-to-r from-primary-500 to-secondary-400 h-full transition-all duration-300 ease-out rounded-full"
                   style={{ width: `${trainingProgress}%` }}
                 />
               </div>
@@ -397,7 +397,7 @@ int(np.argmax(model(af.nn.Tensor(X_res)).data, axis=1)[0])
             <button
               onClick={handlePredict}
               disabled={!isModelReady || isWorking}
-              className="w-full max-w-[200px] bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-800 dark:disabled:to-slate-800 disabled:text-slate-500 text-white px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+              className="w-full max-w-[200px] bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-500 hover:to-secondary-500 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-800 dark:disabled:to-slate-800 disabled:text-slate-500 text-white px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-95 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
             >
               {isWorking && isModelReady ? (
                 <>

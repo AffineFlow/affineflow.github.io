@@ -19,9 +19,9 @@ export default function DataDisplay({ label, value }: DataDisplayProps) {
         <div className="relative flex items-center justify-center">
           {value !== null ? (
             <div className="flex items-center space-x-3">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 p-0.5 shadow-lg shadow-emerald-500/20">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-primary-500 to-secondary-400 p-0.5 shadow-lg shadow-primary-500/20">
                 <div className="w-full h-full bg-white dark:bg-slate-950 rounded-[14px] flex items-center justify-center">
-                  <span className="text-3xl font-black text-emerald-600 dark:text-emerald-400 animate-in zoom-in-50 duration-300">
+                  <span className="text-3xl font-black text-primary-600 dark:text-primary-400 animate-in zoom-in-50 duration-300">
                     {value}
                   </span>
                 </div>
