@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
 
+// Declare global constructor provided by vite-plugin-comlink
+declare global {
+    var ComlinkWorker: {
+        new(scriptURL: URL | string, options?: WorkerOptions): any;
+    };
+}
+
 export function useWebWorker() {
     const [worker, setWorker] = useState<any>(null);
     const [isReady, setIsReady] = useState(false);
@@ -19,7 +26,6 @@ export function useWebWorker() {
                 await workerInstance.initEngine();
 
                 if (active) {
-                    // Wrap in initializer function so React doesn't treat the Comlink proxy as a state updater function
                     setWorker(() => workerInstance);
                     setIsReady(true);
                 }

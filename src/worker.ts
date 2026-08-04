@@ -11,23 +11,17 @@ export async function initEngine(): Promise<void> {
 
     if (!initPromise) {
         initPromise = (async () => {
-            console.log("Starting engine initialization...");
-
             pyodide = await loadPyodide({
                 indexURL: "https://cdn.jsdelivr.net/pyodide/v314.0.3/full/"
             });
 
-            console.log("Pyodide loaded, loading micropip...");
             await pyodide.loadPackage("micropip");
             const micropip = pyodide.pyimport("micropip");
 
-            console.log("Installing numpy and scikit-learn...");
             await micropip.install("numpy");
             await micropip.install("scikit-learn");
 
             const origin = self.location.origin;
-            console.log("Fetching manifest from:", `${origin}/wheels/manifest.txt`);
-
             const manifestResponse = await fetch(`${origin}/wheels/manifest.txt?t=${Date.now()}`);
             if (!manifestResponse.ok) {
                 throw new Error(`Failed to fetch manifest: ${manifestResponse.status}`);

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, RefObject } from 'react';
+import React, { useState, useEffect } from 'react';
+import type { RefObject } from 'react';
 
 interface InteractiveCanvasProps {
   canvasRef: RefObject<HTMLCanvasElement | null>;
