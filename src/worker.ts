@@ -1,15 +1,15 @@
-import { expose } from 'comlink';
 import { loadPyodide } from 'pyodide';
 
 let pyodide: any;
 let currentManifest: string[] = [];
 let updateCallback: (() => void) | null = null;
-let initPromise: Promise<string> | null = null;
+let isInitialized = false;
+let initPromise: Promise<void> | null = null;
 
-const api = {
-    async initEngine() {
-        if (initPromise) return initPromise;
+export async function initEngine(): Promise<void> {
+    if (isInitialized) return;
 
+    if (!initPromise) {
         initPromise = (async () => {
             console.log("Starting engine initialization...");
 
@@ -35,96 +35,73 @@ const api = {
 
             const manifestText = await manifestResponse.text();
             currentManifest = manifestText.split('\n').filter((name: string) => name.trim() !== '');
-            console.log("Manifest wheels:", currentManifest);
 
             // Install engine wheels
             const engineWheels = currentManifest.filter(w => w.includes('engine_core') || w.includes('_core'));
-            console.log("Engine wheels to install:", engineWheels);
-
             for (const wheel of engineWheels) {
                 const wheelUrl = `${origin}/wheels/${wheel.trim()}`;
-                console.log(`Installing engine wheel: ${wheelUrl}`);
-                try {
-                    await micropip.install(wheelUrl, { deps: false });
-                    console.log(`✓ Installed: ${wheel}`);
-                } catch (e: any) {
-                    console.error(`✗ Failed to install ${wheel}:`, e);
-                    throw e;
-                }
+                await micropip.install(wheelUrl, { deps: false });
             }
 
             // Install affineflow wrapper
             const wrapperWheel = currentManifest.find(w => (w.includes('affineflow') || w.includes('AffineFlow')) && !w.includes('_core'));
-            console.log("Wrapper wheel to install:", wrapperWheel);
-
             if (wrapperWheel) {
                 const wheelUrl = `${origin}/wheels/${wrapperWheel.trim()}`;
-                console.log(`Installing wrapper wheel: ${wheelUrl}`);
-                try {
-                    await micropip.install(wheelUrl, { deps: false });
-                    console.log(`✓ Installed: ${wrapperWheel}`);
-                } catch (e: any) {
-                    console.error(`✗ Failed to install ${wrapperWheel}:`, e);
-                    throw e;
-                }
+                await micropip.install(wheelUrl, { deps: false });
             } else {
                 throw new Error("AffineFlow wrapper wheel not found in manifest");
             }
 
-            console.log("Importing affineflow...");
             await pyodide.runPythonAsync(`import affineflow as af`);
-            console.log("✓ AffineFlow imported successfully");
-
-            setInterval(api.checkForUpdates, 300000);
-
-            return "AffineFlow Native WASM Engine Ready!";
+            setInterval(checkForUpdates, 300000);
+            isInitialized = true;
         })();
+    }
 
-        return initPromise;
-    },
+    return initPromise;
+}
 
-    onUpdateAvailable(callback: () => void) {
-        updateCallback = callback;
-    },
+export function onUpdateAvailable(callback: () => void) {
+    updateCallback = callback;
+}
 
-    async checkForUpdates() {
-        try {
-            const origin = self.location.origin;
-            const res = await fetch(`${origin}/wheels/manifest.txt?t=${Date.now()}`);
-            const newText = await res.text();
-            const newManifest = newText.split('\n').filter((name: string) => name.trim() !== '');
-            const hasChanged = JSON.stringify(currentManifest) !== JSON.stringify(newManifest);
+export async function checkForUpdates() {
+    try {
+        const origin = self.location.origin;
+        const res = await fetch(`${origin}/wheels/manifest.txt?t=${Date.now()}`);
+        const newText = await res.text();
+        const newManifest = newText.split('\n').filter((name: string) => name.trim() !== '');
+        const hasChanged = JSON.stringify(currentManifest) !== JSON.stringify(newManifest);
 
-            if (hasChanged && updateCallback) {
-                updateCallback();
-            }
-        } catch (e) {
-            console.error("Failed to check for updates", e);
+        if (hasChanged && updateCallback) {
+            updateCallback();
         }
-    },
+    } catch (e) {
+        console.error("Failed to check for updates", e);
+    }
+}
 
-    async runPython(code: string, onStdout: (msg: string) => void) {
-        if (!pyodide) throw new Error("Engine not initialized.");
+export async function runPython(code: string, onStdout?: (msg: string) => void) {
+    if (!pyodide) throw new Error("Engine not initialized.");
 
-        pyodide.setStdout({
-            batched: (msg: string) => {
+    pyodide.setStdout({
+        batched: (msg: string) => {
+            if (onStdout) {
                 onStdout(msg + "\n");
             }
-        });
-
-        try {
-            await pyodide.runPythonAsync(code);
-            return "Execution completed successfully.";
-        } catch (err: any) {
-            console.error("Python execution error:", err);
-            return `Error: \n${err.message}`;
         }
-    },
+    });
 
-    setGlobalVariable(name: string, value: any) {
-        if (!pyodide) throw new Error("Engine not initialized.");
-        pyodide.globals.set(name, value);
+    try {
+        const res = await pyodide.runPythonAsync(code);
+        return res !== undefined ? res : "Execution completed successfully.";
+    } catch (err: any) {
+        console.error("Python execution error:", err);
+        return `Error: \n${err.message}`;
     }
-};
+}
 
-expose(api);
+export function setGlobalVariable(name: string, value: any) {
+    if (!pyodide) throw new Error("Engine not initialized.");
+    pyodide.globals.set(name, value);
+}
