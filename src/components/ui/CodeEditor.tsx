@@ -35,7 +35,7 @@ export default function CodeEditor({ title, code, onChange, actions, onReset }: 
 
   const gutterRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const highlightRef = useRef<HTMLDivElement | null>(null);
+  const highlightRef = useRef<HTMLPreElement | null>(null);
 
   // Synchronize scrolling between textarea, highlight layer, and line numbers gutter
   const handleScroll = () => {
